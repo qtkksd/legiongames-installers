@@ -290,7 +290,7 @@ namespace LegionGamesSetup
             }
             byte[] canonical = Encoding.UTF8.GetBytes(CanonicalJson.Serialize(unsigned));
             byte[] signature = Base64UrlDecode(rsaSig);
-            using (RSACryptoServiceProvider rsa = new RSACryptoServiceProvider())
+            using (RSACng rsa = new RSACng())
             {
                 rsa.FromXmlString(PublicKeys.MoonlightProdRsaXml);
                 if (!rsa.VerifyData(canonical, signature, HashAlgorithmName.SHA256, RSASignaturePadding.Pss))
