@@ -1,0 +1,6 @@
+# Build artifacts
+artifacts/
+windows/LegionGamesSetup/bin/
+windows/LegionGamesSetup/obj/
+*.user
+*.suo
