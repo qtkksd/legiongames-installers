@@ -66,7 +66,7 @@ for cmd in curl openssl python3 sha256sum; do
         case "$cmd" in
             curl) ensure_pkg curl ;;
             openssl) ensure_pkg openssl ;;
-            python3) ensure_pkg python3; ensure_pkg python ;;
+            python3) ensure_pkg python3 ;;
             sha256sum) ensure_pkg coreutils ;;
         esac
     fi
@@ -252,7 +252,7 @@ else
     log "WARNING: Secret Service (org.freedesktop.secrets) is not available in this session; Moonlight may ask for keyring on first launch."
 fi
 
-TARGET_USER="${SUDO_USER:-$USER}"
+TARGET_USER="${SUDO_USER:-${USER:-$(id -un)}}"
 TARGET_HOME="$(getent passwd "$TARGET_USER" 2>/dev/null | cut -d: -f6 || true)"
 [ -n "$TARGET_HOME" ] || TARGET_HOME="$HOME"
 APP_DIR="$TARGET_HOME/.local/bin"
