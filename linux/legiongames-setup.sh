@@ -77,12 +77,20 @@ done
 
 # Install runtime helpers for Moonlight AppImage + secret service.
 if [ "$PM" = "apt-get" ]; then
-    ensure_pkg ca-certificates
-    for p in libsecret-1-0 gnome-keyring libfuse2 libnss3; do ensure_pkg "$p"; done
+    for p in ca-certificates libsecret-1-0 gnome-keyring libfuse2 libnss3 \
+        libgl1 libegl1 libxkbcommon-x11-0 libxcb-cursor0 libxcb-xinerama0; do
+        ensure_pkg "$p"
+    done
 elif [ "$PM" = "dnf" ]; then
-    for p in ca-certificates libsecret gnome-keyring fuse-libs; do ensure_pkg "$p"; done
+    for p in ca-certificates libsecret gnome-keyring fuse-libs \
+        mesa-libGL mesa-libEGL libxkbcommon-x11 xcb-util-cursor libxcb; do
+        ensure_pkg "$p"
+    done
 elif [ "$PM" = "pacman" ]; then
-    for p in ca-certificates libsecret gnome-keyring fuse2; do ensure_pkg "$p"; done
+    for p in ca-certificates libsecret gnome-keyring fuse2 \
+        mesa libxkbcommon-x11 xcb-util-cursor libxcb; do
+        ensure_pkg "$p"
+    done
 fi
 
 cat > "$TMP/moonlight-ed.pem" <<'MOONLIGHT_ED_PEM'
@@ -154,9 +162,9 @@ case "$ARCH" in
     *) die "unsupported architecture: $ARCH" ;;
 esac
 case "$PM" in
-    apt-get) NB_KEY="linux_${ARCH_NB}_deb" ;;
-    dnf) NB_KEY="linux_${ARCH_NB}_rpm" ;;
-    *) NB_KEY="linux_${ARCH_NB}_bin" ;;
+    apt-get) NB_KEY="linux_${ARCH_NB}_deb"; NB_EXT="deb" ;;
+    dnf) NB_KEY="linux_${ARCH_NB}_rpm"; NB_EXT="rpm" ;;
+    *) NB_KEY="linux_${ARCH_NB}_bin"; NB_EXT="bin" ;;
 esac
 
 python3 - "$TMP/moonlight-manifest.json" "$TMP/netbird-manifest.json" "$TMP/selection.env" "$ML_KEY" "$NB_KEY" <<'PYSELECT'
@@ -201,16 +209,16 @@ download_verify() {
         [ "$got" = "$size" ] || die "$label size mismatch ($got != $size)"
     fi
 }
-download_verify "$NETBIRD_URL" "$NETBIRD_SHA" "$NETBIRD_SIZE" "$TMP/netbird.pkg" "NetBird $NETBIRD_VERSION"
+download_verify "$NETBIRD_URL" "$NETBIRD_SHA" "$NETBIRD_SIZE" "$TMP/netbird.$NB_EXT" "NetBird $NETBIRD_VERSION"
 download_verify "$MOONLIGHT_URL" "$MOONLIGHT_SHA" "$MOONLIGHT_SIZE" "$TMP/Moonlight.AppImage" "Moonlight $MOONLIGHT_VERSION"
 
 log "Installing NetBird $NETBIRD_VERSION..."
 if [ "$NB_KEY" = "linux_${ARCH_NB}_deb" ]; then
-    $SUDO env DEBIAN_FRONTEND=noninteractive apt-get install -y "$TMP/netbird.pkg" >/dev/null
+    $SUDO env DEBIAN_FRONTEND=noninteractive apt-get install -y "$TMP/netbird.deb" >/dev/null
 elif [ "$NB_KEY" = "linux_${ARCH_NB}_rpm" ]; then
-    $SUDO dnf install -y "$TMP/netbird.pkg" >/dev/null
+    $SUDO dnf install -y "$TMP/netbird.rpm" >/dev/null
 else
-    $SUDO install -m 0755 "$TMP/netbird.pkg" /usr/bin/netbird
+    $SUDO install -m 0755 "$TMP/netbird.bin" /usr/bin/netbird
     if [ ! -f /etc/systemd/system/netbird.service ]; then
         $SUDO tee /etc/systemd/system/netbird.service >/dev/null <<'UNIT'
 [Unit]
@@ -227,8 +235,8 @@ WantedBy=multi-user.target
 UNIT
         $SUDO systemctl daemon-reload
     fi
-    $SUDO systemctl enable --now netbird
 fi
+$SUDO systemctl enable --now netbird >/dev/null 2>&1 || true
 netbird version | head -2 || true
 systemctl is-active netbird >/dev/null 2>&1 || die "NetBird service is not active"
 

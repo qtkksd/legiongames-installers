@@ -83,7 +83,7 @@ namespace LegionGamesSetup
 
                 bool arm64 = IsArm64();
                 Dictionary<string, object> moonlightAsset = GetAsset(moonlight, "windows");
-                string netbirdKey = arm64 ? "windows_arm64" : "windows_x64";
+                string netbirdKey = arm64 ? "windows_arm64_installer_exe" : "windows_x64_installer_exe";
                 Dictionary<string, object> netbirdAsset = GetAsset(netbird, netbirdKey);
 
                 string moonlightFile = Path.Combine(_tempDir, "MoonlightSetup.exe");
@@ -374,6 +374,7 @@ namespace LegionGamesSetup
                 }
                 string[] candidates = new string[]
                 {
+                    Path.Combine(root, "Moonlight Game Streaming", "Moonlight.exe"),
                     Path.Combine(root, "Moonlight", "Moonlight.exe"),
                     Path.Combine(root, "Programs", "Moonlight", "Moonlight.exe")
                 };

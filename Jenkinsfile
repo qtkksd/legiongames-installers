@@ -52,7 +52,8 @@ else
   CHANNEL_ROOT="${INSTALLER_ROOT}/stg"
 fi
 WORK=$(mktemp -d "${WORKSPACE}/.installer-stage.XXXXXX")
-cleanup() { rm -rf "$WORK"; }
+STAGE=""
+cleanup() { rm -rf "$WORK" ${STAGE:+"$STAGE"}; }
 trap cleanup EXIT
 STAGE=$(mktemp -d "${CHANNEL_ROOT}/.tmp-v${VERSION}-b${BUILD_NUMBER}.XXXXXX" 2>/dev/null || true)
 if [ -z "$STAGE" ]; then
