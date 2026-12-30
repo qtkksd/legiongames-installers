@@ -67,24 +67,25 @@ WIN_SHA=$(sha256sum "$STAGE/windows/LegionGames-Setup.exe" | awk '{print $1}')
 LIN_SHA=$(sha256sum "$STAGE/linux/legiongames-setup.sh" | awk '{print $1}')
 WIN_SIZE=$(stat -c %s "$STAGE/windows/LegionGames-Setup.exe")
 LIN_SIZE=$(stat -c %s "$STAGE/linux/legiongames-setup.sh")
-python3 - "$STAGE/manifest.json" "$VERSION" "$BUILD_NUMBER" "$WIN_SHA" "$WIN_SIZE" "$LIN_SHA" "$LIN_SIZE" <<'PY'
+if [ "$CHANNEL" = "prod" ]; then CHANNEL_PREFIX="https://pkgs.legiongames.ru/installer"; else CHANNEL_PREFIX="https://pkgs.legiongames.ru/installer/stg"; fi
+python3 - "$STAGE/manifest.json" "$VERSION" "$BUILD_NUMBER" "$WIN_SHA" "$WIN_SIZE" "$LIN_SHA" "$LIN_SIZE" "$CHANNEL_PREFIX" <<'PY'
 import json, sys, time
-path, version, build, win_sha, win_size, lin_sha, lin_size = sys.argv[1:8]
+path, version, build, win_sha, win_size, lin_sha, lin_size, base = sys.argv[1:9]
 manifest = {
     "schema": 1,
     "version": version,
     "build": int(build),
     "released_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     "urls": {
-        "windows": "https://pkgs.legiongames.ru/installer/latest/windows/LegionGames-Setup.exe",
-        "linux": "https://pkgs.legiongames.ru/installer/latest/linux/legiongames-setup.sh",
+        "windows": base + "/latest/windows/LegionGames-Setup.exe",
+        "linux": base + "/latest/linux/legiongames-setup.sh",
     },
     "assets": {
-        "windows": {"url": "https://pkgs.legiongames.ru/installer/latest/windows/LegionGames-Setup.exe", "sha256": win_sha, "size": int(win_size)},
-        "linux": {"url": "https://pkgs.legiongames.ru/installer/latest/linux/legiongames-setup.sh", "sha256": lin_sha, "size": int(lin_size)},
+        "windows": {"url": base + "/latest/windows/LegionGames-Setup.exe", "sha256": win_sha, "size": int(win_size)},
+        "linux": {"url": base + "/latest/linux/legiongames-setup.sh", "sha256": lin_sha, "size": int(lin_size)},
     },
 }
-open(path, "w", encoding="utf-8").write(json.dumps(manifest, indent=2) + "\\n")
+open(path, "w", encoding="utf-8").write(json.dumps(manifest, indent=2) + "\n")
 PY
 printf '%s\\n' "${VERSION}" > "$STAGE/version"
 chmod -R a+rX "$STAGE"
@@ -102,10 +103,9 @@ fi
 mv -T "$STAGE" "$DEST"
 ln -sfn "v${VERSION}-b${BUILD_NUMBER}" "${CHANNEL_ROOT}/.latest.tmp.$$"
 mv -Tf "${CHANNEL_ROOT}/.latest.tmp.$$" "${CHANNEL_ROOT}/latest"
-if [ "$CHANNEL" = "prod" ]; then CHANNEL_SUFFIX=""; else CHANNEL_SUFFIX="/stg"; fi
 echo "Published installers:"
-echo "Windows: https://pkgs.legiongames.ru/installer${CHANNEL_SUFFIX}/latest/windows/LegionGames-Setup.exe"
-echo "Linux:   https://pkgs.legiongames.ru/installer${CHANNEL_SUFFIX}/latest/linux/legiongames-setup.sh"
+echo "Windows: ${CHANNEL_PREFIX}/latest/windows/LegionGames-Setup.exe"
+echo "Linux:   ${CHANNEL_PREFIX}/latest/linux/legiongames-setup.sh"
 '''
       }
     }
