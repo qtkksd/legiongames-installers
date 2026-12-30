@@ -11,11 +11,11 @@ namespace LegionGamesSetup
         private readonly Panel _welcomePanel;
         private readonly Panel _progressPanel;
         private readonly Panel _finishPanel;
-        private readonly Label _statusLabel;
-        private readonly ProgressBar _progressBar;
-        private readonly Label _finishTitle;
-        private readonly Label _finishText;
-        private readonly Button _launchButton;
+        private Label _statusLabel;
+        private ProgressBar _progressBar;
+        private Label _finishTitle;
+        private Label _finishText;
+        private Button _launchButton;
         private readonly BackgroundWorker _worker;
         private InstallerResult _result;
 
