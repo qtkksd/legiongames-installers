@@ -274,6 +274,15 @@ $SUDO install -m 644 -o "$TARGET_USER" -g "$(id -gn "$TARGET_USER")" "$TMP/moonl
 if command -v update-desktop-database >/dev/null 2>&1; then
     update-desktop-database "$DESKTOP_DIR" >/dev/null 2>&1 || true
 fi
+if command -v xdg-mime >/dev/null 2>&1; then
+    if [ "$TARGET_USER" = "root" ] || [ "$(id -u)" -ne 0 ]; then
+        HOME="$TARGET_HOME" xdg-mime default legiongames-moonlight.desktop x-scheme-handler/legiongames >/dev/null 2>&1 || true
+    elif command -v sudo >/dev/null 2>&1; then
+        sudo -u "$TARGET_USER" env HOME="$TARGET_HOME" xdg-mime default legiongames-moonlight.desktop x-scheme-handler/legiongames >/dev/null 2>&1 || true
+    elif command -v runuser >/dev/null 2>&1; then
+        runuser -u "$TARGET_USER" -- env HOME="$TARGET_HOME" xdg-mime default legiongames-moonlight.desktop x-scheme-handler/legiongames >/dev/null 2>&1 || true
+    fi
+fi
 
 log "Готово."
 log "Moonlight ${MOONLIGHT_VERSION}: $APP_DIR/Moonlight.AppImage"
